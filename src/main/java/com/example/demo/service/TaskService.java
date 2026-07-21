@@ -32,6 +32,7 @@ public class TaskService {
         if (task.getStatus() == null) {
             task.setStatus("TODO");
         }
+        
         if (task.getPriority() == null) {
             task.setPriority("MEDIUM");
         }
@@ -66,4 +67,4 @@ public class TaskService {
         
         return updatedTask;
     }
-}
+} 

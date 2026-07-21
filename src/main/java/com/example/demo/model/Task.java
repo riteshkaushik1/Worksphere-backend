@@ -19,8 +19,7 @@ public class Task {
     private String title;
     private String description;
     private String priority; // e.g., "HIGH", "MEDIUM", "LOW"
-    private String status;   // e.g., "TODO", "IN_PROGRESS", "DONE"
-
+    private String status;   
     // Many tasks belong to one project
     @ManyToOne
     @JoinColumn(name = "project_id")

@@ -12,9 +12,8 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     @Override
     public void configureMessageBroker(MessageBrokerRegistry config) {
-        // Enables a simple memory-based message broker to carry messages back to clients
-        config.enableSimpleBroker("/topic");
-        // Prefix used for application destination mappings
+        // 🟢 Ensures /topic/notifications and /topic/messages can receive messages
+        config.enableSimpleBroker("/topic"); 
         config.setApplicationDestinationPrefixes("/app");
     }
 

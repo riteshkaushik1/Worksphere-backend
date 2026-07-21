@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>WorkSphere Chat & Notification Test</title>
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+</head>
+<body style="font-family: sans-serif; padding: 20px;">
+    <h2>WorkSphere Real-Time Channel Chat & Notifications</h2>
+    
+    <div>
+        <label>Channel ID: </label>
+        <input type="text" id="channelId" value="general" />
+        <button id="connectBtn" onclick="connect()">Connect & Load History</button>
+    </div>
+    <br>
+    
+    <div id="chatBox" style="border: 1px solid #ccc; height: 320px; width: 480px; overflow-y: scroll; padding: 10px; margin-bottom: 10px;"></div>
+
+    <input type="text" id="senderEmail" placeholder="Your Email" value="ritesh@worksphere.com" style="width: 160px;" />
+    <input type="text" id="message" placeholder="Type a message..." style="width: 180px;" />
+    <button onclick="sendMessage()">Send Message</button>
+    
+    <hr style="margin-top: 20px;">
+    <button onclick="triggerTestNotification()">🔔 Trigger Test Notification</button>
+
+    <script>
+        let stompClient = null;
+        const BASE_URL = 'http://localhost:8080';
+
+        async function connect() {
+            const channelId = document.getElementById('channelId').value;
+            const chatBox = document.getElementById('chatBox');
+
+            // 1. Fetch chat history first
+            try {
+                const response = await fetch(BASE_URL + '/api/chat/history/' + channelId);
+                const history = await response.json();
+                chatBox.innerHTML = '<b>--- Chat History Loaded ---</b><br>';
+                history.forEach(msg => showMessage(msg));
+            } catch (err) {
+                chatBox.innerHTML = '<b>--- Ready to Connect ---</b><br>';
+            }
+
+            // 2. Disconnect existing socket safely if already connected
+            if (stompClient && stompClient.connected) {
+                stompClient.disconnect();
+            }
+
+            // 3. Initiate SockJS & STOMP
+            const socket = new SockJS(BASE_URL + '/ws-chat');
+            stompClient = Stomp.over(socket);
+
+            // Connect and ONLY subscribe AFTER successful connection
+            stompClient.connect({}, function (frame) {
+                console.log('Connected successfully: ' + frame);
+                chatBox.innerHTML += '<b>System: Connected to [' + channelId + '] and Notifications!</b><br>';
+
+                // 🟢 SUBSCRIBE 1: Chat Channel
+                stompClient.subscribe('/topic/messages/' + channelId, function (messageOutput) {
+                    showMessage(JSON.parse(messageOutput.body));
+                });
+
+                // 🟢 SUBSCRIBE 2: Notifications Channel (inside connection callback!)
+                stompClient.subscribe('/topic/notifications', function (notificationOutput) {
+                    showNotification(JSON.parse(notificationOutput.body));
+                });
+            });
+        }
+
+        function sendMessage() {
+            const channelId = document.getElementById('channelId').value;
+            const senderEmail = document.getElementById('senderEmail').value || 'anonymous@worksphere.com';
+            const content = document.getElementById('message').value;
+
+            if (stompClient && stompClient.connected && content) {
+                stompClient.send("/app/chat/" + channelId, {}, JSON.stringify({
+                    'senderEmail': senderEmail,
+                    'content': content
+                }));
+                document.getElementById('message').value = '';
+            }
+        }
+
+        async function triggerTestNotification() {
+            const email = document.getElementById('senderEmail').value || 'ritesh@worksphere.com';
+            try {
+                const res = await fetch(BASE_URL + '/api/notifications/test?email=' + encodeURIComponent(email) + '&message=Task%20status%20updated!', {
+                    method: 'POST'
+                });
+                const text = await res.text();
+                console.log('Test notification trigger response:', text);
+            } catch (err) {
+                console.error('Error triggering notification:', err);
+            }
+        }
+
+        function showMessage(message) {
+            const chatBox = document.getElementById('chatBox');
+            const time = message.timestamp ? new Date(message.timestamp).toLocaleTimeString() : '';
+            chatBox.innerHTML += `<div><small>[${time}]</small> <b>${message.senderEmail}:</b> ${message.content}</div>`;
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function showNotification(notif) {
+            const chatBox = document.getElementById('chatBox');
+            chatBox.innerHTML += `<div style="background-color: #fff3cd; color: #856404; padding: 4px; margin: 4px 0; border-radius: 4px; border: 1px solid #ffeeba;">🔔 <b>ALERT (${notif.recipientEmail}):</b> ${notif.message}</div>`;
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+    </script>
+</body>
+</html>

@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -34,5 +35,16 @@ public class NotificationController {
     @PutMapping("/{id}/read")
     public Notification readAlert(@PathVariable Long id) {
         return notificationService.markAsRead(id);
+    }
+
+    // 🚀 QUICK TEST ENDPOINT: Triggers a real-time notification push
+    // POST: http://localhost:8080/api/notifications/test
+    @PostMapping("/test")
+    public String triggerTestAlert(
+            @RequestParam(defaultValue = "ritesh@worksphere.com") String email,
+            @RequestParam(defaultValue = "Your task status was updated!") String message) {
+        
+        notificationService.sendAlert(email, message);
+        return "Real-time alert sent to " + email + "!";
     }
 }
