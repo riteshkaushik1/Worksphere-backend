@@ -38,7 +38,11 @@ public class SecurityConfig {
                     "/ws-chat/**", 
                     "/chattest.html", 
                     "/api/chat/history/**",
-                    "/api/notifications/**"
+                    "/api/notifications/**",
+                    "/api/projects/**", // 👈 Add this
+                    "/api/tasks/**",
+                    "/api/dashboard/**",
+                    "/api/users/**"
                 ).permitAll()
                 .anyRequest().authenticated()
             )

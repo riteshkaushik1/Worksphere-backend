@@ -1,17 +1,16 @@
 package com.example.demo.controller;
 
 import java.util.List;
-import java.util.Map;
 
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.demo.model.Task;
@@ -28,34 +27,33 @@ public class TaskController {
         this.taskService = taskService;
     }
 
-    // GET: http://localhost:8080/api/tasks
     @GetMapping
     public List<Task> getAllTasks() {
         return taskService.getAllTasks();
     }
 
-    // POST: http://localhost:8080/api/tasks
-    @PostMapping
-    public ResponseEntity<Task> createTask(@RequestBody Task task) {
-        Task savedTask = taskService.createTask(task);
-        return ResponseEntity.ok(savedTask);
+    @GetMapping("/project/{projectId}")
+    public List<Task> getTasksByProject(@PathVariable Long projectId) {
+        return taskService.getTasksByProjectId(projectId);
     }
 
-    // PATCH: http://localhost:8080/api/tasks/{id}/status
-    @PatchMapping("/{id}/status")
-    public ResponseEntity<?> updateTaskStatus(@PathVariable Long id, @RequestBody Map<String, String> statusUpdate) {
-        try {
-            String newStatus = statusUpdate.get("status");
-            Task updatedTask = taskService.updateTaskStatus(id, newStatus);
-            return ResponseEntity.ok(updatedTask);
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(404).body(e.getMessage());
-        }
+    @GetMapping("/employee/{employeeId}")
+    public List<Task> getTasksByEmployee(@PathVariable Long employeeId) {
+        return taskService.getTasksByEmployeeId(employeeId);
     }
+
+    @PostMapping
+    public Task createTask(@RequestBody Task task) {
+        return taskService.createTask(task);
+    }
+
+    @PutMapping("/{id}/status")
+    public Task updateTaskStatus(@PathVariable Long id, @RequestParam String status) {
+        return taskService.updateTaskStatus(id, status);
+    }
+
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteTask(@PathVariable Long id) {
+    public void deleteTask(@PathVariable Long id) {
         taskService.deleteTask(id);
-        return ResponseEntity.noContent().build();
     }
-    
 }

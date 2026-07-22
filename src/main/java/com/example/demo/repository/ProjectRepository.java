@@ -1,5 +1,7 @@
 package com.example.demo.repository;
 
+import java.util.List;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -7,5 +9,5 @@ import com.example.demo.model.Project;
 
 @Repository
 public interface ProjectRepository extends JpaRepository<Project, Long> {
-    // We can add custom search filters here later!
+    List<Project> findByDepartmentId(Long departmentId);
 }

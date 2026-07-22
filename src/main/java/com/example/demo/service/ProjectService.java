@@ -1,6 +1,5 @@
 package com.example.demo.service;
 
-import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -17,28 +16,29 @@ public class ProjectService {
         this.projectRepository = projectRepository;
     }
 
-    // 1. Get all corporate projects
     public List<Project> getAllProjects() {
         return projectRepository.findAll();
     }
 
-    // 2. Create a project with real-world validation
+    public Project getProjectById(Long id) {
+        return projectRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Project not found with ID: " + id));
+    }
+
     public Project createProject(Project project) {
-        if (project.getDeadline() != null && project.getDeadline().isBefore(LocalDate.now())) {
-            throw new IllegalArgumentException("Project deadline cannot be a past date.");
-        }
-        if (project.getStatus() == null) {
-            project.setStatus("PLANNING"); // Default status if none provided
-        }
         return projectRepository.save(project);
     }
 
-    // 3. Update project status (e.g., moving from ACTIVE to COMPLETED)
-    public Project updateProjectStatus(Long id, String newStatus) {
-        Project project = projectRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Project with ID " + id + " not found."));
-        
-        project.setStatus(newStatus.toUpperCase());
-        return projectRepository.save(project);
+    public Project updateProject(Long id, Project updatedProject) {
+        Project existing = getProjectById(id);
+        existing.setName(updatedProject.getName());
+        existing.setDescription(updatedProject.getDescription());
+        existing.setDeadline(updatedProject.getDeadline());
+        existing.setStatus(updatedProject.getStatus());
+        return projectRepository.save(existing);
+    }
+
+    public void deleteProject(Long id) {
+        projectRepository.deleteById(id);
     }
 }
